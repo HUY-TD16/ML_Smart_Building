@@ -8,9 +8,8 @@ Reads `summary.json` files inside a results directory and prints:
    - Energy Cost (weight 0.2)
    - Carbon Emission (weight 0.2)
 
-Usage (from starter-kit directory):
-    python experiments/compare_runs.py results/smoke_test
-    python experiments/compare_runs.py smart_buildings/results
+Usage (from project root):
+    starter_kit\\.venv\\Scripts\\python.exe -m src.evaluation.compare_runs starter_kit/results/smoke_test
 """
 
 from __future__ import annotations
@@ -21,9 +20,14 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+STARTER_KIT_DIR = REPO_ROOT / "starter_kit"
+
 
 def load_summaries(root: Path) -> dict[str, dict[str, dict[str, Any]]]:
     """Return {scenario_key: {policy_name: summary_dict}}."""
+    if not root.exists() and (STARTER_KIT_DIR / root).exists():
+        root = STARTER_KIT_DIR / root
     tree: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
     for f in sorted(root.glob("building_*/*/*/summary.json")):
         scenario = f"{f.parts[-4]}/{f.parts[-3]}"
@@ -39,7 +43,7 @@ def main() -> int:
         "results_dir",
         type=Path,
         nargs="?",
-        default=Path("smart_buildings/results"),
+        default=STARTER_KIT_DIR / "smart_buildings" / "results",
         help="Path to evaluation results directory",
     )
     args = parser.parse_args()
@@ -99,7 +103,7 @@ def main() -> int:
             f"{pol:<16} | {n:>9d} | {m_score:>12.5f} | "
             f"{m_comf:>10.5f} | {m_ener:>10.5f} | {m_carb:>10.5f}"
         )
-    print()
+    print("=" * 78 + "\n")
     return 0
 
 
