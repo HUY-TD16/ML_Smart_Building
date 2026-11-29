@@ -26,6 +26,17 @@ from pathlib import Path
 STARTER_KIT_DIR = Path(__file__).resolve().parents[1]
 
 
+def get_python_executable() -> str:
+    """Prefer the local .venv Python inside starter_kit if available."""
+    venv_py_win = STARTER_KIT_DIR / ".venv" / "Scripts" / "python.exe"
+    venv_py_unix = STARTER_KIT_DIR / ".venv" / "bin" / "python"
+    if venv_py_win.exists():
+        return str(venv_py_win)
+    if venv_py_unix.exists():
+        return str(venv_py_unix)
+    return sys.executable
+
+
 def run_cmd(cmd: list[str]) -> int:
     print(f"\n>>> Running: {' '.join(cmd)}")
     proc = subprocess.run(cmd, cwd=str(STARTER_KIT_DIR))
@@ -53,7 +64,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    py = sys.executable
+    py = get_python_executable()
 
     if args.mode == "smoke":
         res_dir = args.results_dir or Path("results/smoke_test")
