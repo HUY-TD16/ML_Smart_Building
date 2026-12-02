@@ -25,6 +25,10 @@ EXPORTABLE_CHAIN = {
     "v2_schedule_occ": ("V2ScheduleOccupancyPolicy", ["v2_schedule_occ.py"]),
     "v3_anti_osc": ("V3AntiOscillationPolicy", ["v2_schedule_occ.py", "v3_anti_osc.py"]),
     "v4_arctic_heat": ("V4ArcticHeatingPolicy", ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py"]),
+    "v5_anti_sawtooth": (
+        "V5AntiSawtoothPolicy",
+        ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py", "v5_anti_sawtooth.py"],
+    ),
     "physics_expert": ("V4ArcticHeatingPolicy", ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py"]),
 }
 

@@ -13,12 +13,14 @@ from src.policies.v1_smart_pid import V1SmartPIDPolicy
 from src.policies.v2_schedule_occ import V2ScheduleOccupancyPolicy
 from src.policies.v3_anti_osc import V3AntiOscillationPolicy
 from src.policies.v4_arctic_heat import PhysicsExpertPolicy, V4ArcticHeatingPolicy
+from src.policies.v5_anti_sawtooth import V5AntiSawtoothPolicy
 
 CUSTOM_POLICIES: dict[str, type[Any]] = {
     "v1_smart_pid": V1SmartPIDPolicy,
     "v2_schedule_occ": V2ScheduleOccupancyPolicy,
     "v3_anti_osc": V3AntiOscillationPolicy,
     "v4_arctic_heat": V4ArcticHeatingPolicy,
+    "v5_anti_sawtooth": V5AntiSawtoothPolicy,
     "physics_expert": PhysicsExpertPolicy,
 }
 
@@ -27,6 +29,7 @@ __all__ = [
     "V2ScheduleOccupancyPolicy",
     "V3AntiOscillationPolicy",
     "V4ArcticHeatingPolicy",
+    "V5AntiSawtoothPolicy",
     "PhysicsExpertPolicy",
     "CUSTOM_POLICIES",
 ]
