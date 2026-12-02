@@ -14,6 +14,7 @@ from src.policies.v2_schedule_occ import V2ScheduleOccupancyPolicy
 from src.policies.v3_anti_osc import V3AntiOscillationPolicy
 from src.policies.v4_arctic_heat import PhysicsExpertPolicy, V4ArcticHeatingPolicy
 from src.policies.v5_anti_sawtooth import V5AntiSawtoothPolicy
+from src.policies.v6_pulse_and_coast import V6PulseAndCoastPolicy
 
 CUSTOM_POLICIES: dict[str, type[Any]] = {
     "v1_smart_pid": V1SmartPIDPolicy,
@@ -21,6 +22,7 @@ CUSTOM_POLICIES: dict[str, type[Any]] = {
     "v3_anti_osc": V3AntiOscillationPolicy,
     "v4_arctic_heat": V4ArcticHeatingPolicy,
     "v5_anti_sawtooth": V5AntiSawtoothPolicy,
+    "v6_pulse_and_coast": V6PulseAndCoastPolicy,
     "physics_expert": PhysicsExpertPolicy,
 }
 
@@ -30,6 +32,7 @@ __all__ = [
     "V3AntiOscillationPolicy",
     "V4ArcticHeatingPolicy",
     "V5AntiSawtoothPolicy",
+    "V6PulseAndCoastPolicy",
     "PhysicsExpertPolicy",
     "CUSTOM_POLICIES",
 ]

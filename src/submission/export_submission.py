@@ -29,6 +29,16 @@ EXPORTABLE_CHAIN = {
         "V5AntiSawtoothPolicy",
         ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py", "v5_anti_sawtooth.py"],
     ),
+    "v6_pulse_and_coast": (
+        "V6PulseAndCoastPolicy",
+        [
+            "v2_schedule_occ.py",
+            "v3_anti_osc.py",
+            "v4_arctic_heat.py",
+            "v5_anti_sawtooth.py",
+            "v6_pulse_and_coast.py",
+        ],
+    ),
     "physics_expert": ("V4ArcticHeatingPolicy", ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py"]),
 }
 
