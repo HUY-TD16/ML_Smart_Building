@@ -1,0 +1,25 @@
+name: synth_bldg_508
+seed: 508
+floor_plan:
+  width: 677
+  height: 469
+  num_floors: 3
+  min_room_size: 45
+  max_room_size: 56
+  building_shape: parallelogram
+  shape_ratio: 0.29209302657389424
+  composite_coverage: 0.7232809061812125
+  composite_style: architectural
+ahu:
+  num_ahus: 3
+simulation:
+  start_timestamp: 2023-07-10 06:00
+  num_days_in_episode: 30
+  occupants_per_zone: 2
+materials:
+  exterior_cv_conductivity: 0.2059
+  exterior_cv_density: 612.4641
+  interior_mass_cv_density: 39.3246
+  interior_wall_cv_conductivity: 0.5604
+  interior_wall_cv_density: 126.5927
+  exterior_cv_heat_capacity: 983.501

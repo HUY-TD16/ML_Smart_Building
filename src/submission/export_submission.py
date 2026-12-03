@@ -13,12 +13,14 @@ Usage (from project root):
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 POLICIES_DIR = REPO_ROOT / "src" / "policies"
+FEATURES_DIR = REPO_ROOT / "src" / "features"
 DEFAULT_OUT_DIR = REPO_ROOT / "notebooks" / "submissions"
 
 EXPORTABLE_CHAIN = {
@@ -39,11 +41,37 @@ EXPORTABLE_CHAIN = {
             "v6_pulse_and_coast.py",
         ],
     ),
+    "v7_online_sysid": (
+        "V7OnlineSysIDPolicy",
+        [
+            "../features/online_sysid.py",
+            "v2_schedule_occ.py",
+            "v3_anti_osc.py",
+            "v4_arctic_heat.py",
+            "v5_anti_sawtooth.py",
+            "v6_pulse_and_coast.py",
+            "v7_online_sysid.py",
+        ],
+    ),
+    "v8_mpc_world_model": (
+        "V8MPCWorldModelPolicy",
+        [
+            "../features/online_sysid.py",
+            "../models/world_model.py",
+            "v2_schedule_occ.py",
+            "v3_anti_osc.py",
+            "v4_arctic_heat.py",
+            "v5_anti_sawtooth.py",
+            "v6_pulse_and_coast.py",
+            "v7_online_sysid.py",
+            "v8_mpc_world_model.py",
+        ],
+    ),
     "physics_expert": ("V4ArcticHeatingPolicy", ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py"]),
 }
 
 _STRIP_RE = re.compile(
-    r"^(from __future__|import re|import numpy|from collections\.abc|from typing|from src\.policies\.)"
+    r"^(from __future__|import re|import numpy|from collections\.abc|from pathlib|from typing|from src\.(policies|features|models)\.)"
 )
 
 
@@ -63,18 +91,41 @@ def build_kaggle_script(policy_key: str) -> str:
     body = "\n\n\n".join(
         _extract_body((POLICIES_DIR / f).read_text(encoding="utf-8")) for f in files
     )
+    embed_block = ""
+    weights_path = REPO_ROOT / "data" / "world_model_weights.npz"
+    if policy_key == "v8_mpc_world_model" and weights_path.exists():
+        b64 = base64.b64encode(weights_path.read_bytes()).decode("ascii")
+        embed_block = (
+            "\n\n_WM_NPZ_B64 = (\n    "
+            + "\n    ".join(repr(b64[k:k + 100]) for k in range(0, len(b64), 100))
+            + "\n)\n"
+            "_WM_DATA = np.load(io.BytesIO(base64.b64decode(_WM_NPZ_B64)), allow_pickle=False)\n"
+            "EMBEDDED_WORLD_MODEL_PAYLOAD = {\n"
+            "    'z_mean': _WM_DATA['z_mean'], 'z_scale': _WM_DATA['z_scale'],\n"
+            "    'z_weights': [_WM_DATA[f'z_w_{i}'] for i in range(int(_WM_DATA['z_n_layers']))],\n"
+            "    'z_biases': [_WM_DATA[f'z_b_{i}'] for i in range(int(_WM_DATA['z_n_layers']))],\n"
+            "    'p_mean': _WM_DATA['p_mean'], 'p_scale': _WM_DATA['p_scale'],\n"
+            "    'e_weights': [_WM_DATA[f'e_w_{i}'] for i in range(int(_WM_DATA['e_n_layers']))],\n"
+            "    'e_biases': [_WM_DATA[f'e_b_{i}'] for i in range(int(_WM_DATA['e_n_layers']))],\n"
+            "    'g_weights': [_WM_DATA[f'g_w_{i}'] for i in range(int(_WM_DATA['g_n_layers']))],\n"
+            "    'g_biases': [_WM_DATA[f'g_b_{i}'] for i in range(int(_WM_DATA['g_n_layers']))],\n"
+            "}\n"
+        )
     return (
         f'"""Kaggle submission for `{policy_key}` (NeurIPS 2026 Smart Buildings)."""\n\n'
         "from __future__ import annotations\n\n"
+        "import base64\n"
+        "import io\n"
         "import re\n"
         "import sys\n"
         "from collections.abc import Mapping\n"
+        "from pathlib import Path\n"
         "from typing import Any\n\n"
         "import numpy as np\n\n"
         "sys.path.append('/kaggle/input/competitions/neurips-2026-smart-buildings/kaggle_evaluation')\n"
         "from kaggle_evaluation import smart_buildings_inference_server\n\n"
         "COMPETITION_DATA_FOLDER = '/kaggle/input/competitions/neurips-2026-smart-buildings/'\n\n\n"
-        f"{body}\n\n\n"
+        f"{body}{embed_block}\n\n\n"
         "class TransferPolicy(smart_buildings_inference_server.Policy):\n"
         f'    """Kaggle inference-server wrapper around `{base_cls}`."""\n\n'
         "    def __init__(self, building_meta_data, action_spec):\n"

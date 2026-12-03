@@ -1,0 +1,25 @@
+name: synth_bldg_507
+seed: 507
+floor_plan:
+  width: 646
+  height: 458
+  num_floors: 4
+  min_room_size: 60
+  max_room_size: 72
+  building_shape: u_shape
+  shape_ratio: 0.33824187873789496
+  composite_coverage: 0.698439564484159
+  composite_style: architectural
+ahu:
+  num_ahus: 5
+simulation:
+  start_timestamp: 2023-07-10 06:00
+  num_days_in_episode: 30
+  occupants_per_zone: 1
+materials:
+  exterior_cv_conductivity: 0.1707
+  exterior_cv_density: 1975.3891
+  interior_mass_cv_density: 21.7986
+  interior_wall_cv_conductivity: 0.4988
+  interior_wall_cv_density: 604.0461
+  exterior_cv_heat_capacity: 932.1998
