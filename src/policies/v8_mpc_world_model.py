@@ -63,8 +63,9 @@ class V8MPCWorldModelPolicy(V7OnlineSysIDPolicy):
 
     name: str = "v8_mpc_world_model"
 
-    MPC_HORIZON: int = 12       # 12 x 5-min = 1 hour lookahead
-    MPC_GAMMA: float = 0.96     # Temporal discount factor
+    MPC_HORIZON: int = 6            # 6 x 5-min = 30 min lookahead (fast < 2.5 ms/step amortized)
+    MPC_GAMMA: float = 0.95         # Temporal discount factor
+    MPC_REPLAN_INTERVAL: int = 6    # Re-plan every 30 min (staggered across AHUs) or on schedule change
 
     def __init__(self, building_meta_data: Mapping[str, Any], action_spec: Any = None, **kwargs: Any) -> None:
         self._world_model: GraphThermalWorldModel | None = _load_world_model()
@@ -78,6 +79,7 @@ class V8MPCWorldModelPolicy(V7OnlineSysIDPolicy):
         self._prev_z_mpc: dict[int, np.ndarray] = {}
         self._d_prev_mpc: dict[int, np.ndarray] = {}
         self._mpc_mode_cache: dict[int, int] = {}
+        self._prev_sched_flag: dict[int, tuple[bool, bool]] = {}
 
     def _mpc_select_ahu_mode(
         self,
@@ -137,17 +139,21 @@ class V8MPCWorldModelPolicy(V7OnlineSysIDPolicy):
         c_low, c_high = self.comfort_temp_window
         e_low, e_high = self.eco_temp_window
 
-        # Candidate AHU parameters per mode
+        # Candidate AHU parameters per mode (B=7)
         sa_cands = np.array([295.0, 289.0, 289.5, 285.5, 297.0, 297.0, 297.0], dtype=np.float64)
         pa_cands = np.array([0.0, 200.0, 200.0, 480.0, 200.0, 250.0, 650.0], dtype=np.float64)
+        sqrt_p_cands = np.sqrt(np.maximum(pa_cands, MIN_RUNNING_STATIC_PA) / pa_denom)[:, None]  # (B, 1)
         is_cool_mode = np.array([False, True, True, True, False, False, False])
-
+        cool_mask = is_cool_mode[:, None]
+        heat_mask = (~is_cool_mode)[:, None]
+        pn_cands = pa_cands / 1000.0
         scale_b = float(self._total_zones_building) / float(n_z)
+        scales_row = vav_scales[None, :]  # (1, n_z)
+        zeros_zn = np.zeros((B, n_z), dtype=np.float64)
 
         for h in range(H):
             hr_h = (hour_now + (h + 1) / 12.0) % 24.0
             hr_idx = int(hr_h) % 24
-            # Schedule forecast (known deterministic workday/pre-cond horizon)
             if comfort_now:
                 c_h = 1.0 if hr_h < 19.0 else 0.0
             elif comfort_soon:
@@ -167,32 +173,25 @@ class V8MPCWorldModelPolicy(V7OnlineSysIDPolicy):
                 1.0 if h < 4 else 0.0,
                 1.0,
             ], dtype=np.float64)
+            run_col = run_h[:, None]
 
-            # Simple closed-form VAV damper & reheat response per candidate mode
-            fr = np.zeros((B, n_z), dtype=np.float64)
-            reh = np.zeros((B, n_z), dtype=np.float64)
-            sa_eff = np.empty((B, 1), dtype=np.float64)
-            t_ret = np.mean(zt, axis=1)
+            # Fully vectorized closed-form VAV damper & reheat response across all B=7 candidates
+            t_ret = np.mean(zt, axis=1)  # (B,)
+            err_c = np.maximum(0.0, zt - (hi_h - 0.35))
+            damp_c = np.clip(0.10 + 0.90 * (err_c / 1.8), 0.10, 1.0)
+            err_h = np.maximum(0.0, (lo_h + 0.25) - zt)
+            reh_h = np.clip(err_h / 2.2, 0.0, 1.0)
+            damp_h = np.clip(0.10 + 0.90 * np.maximum(0.0, err_h - 0.8) / 2.2, 0.10, 1.0)
 
-            for b in range(B):
-                if run_h[b] < 0.5:
-                    sa_eff[b, 0] = t_ret[b]
-                    continue
-                sqrt_p = float(np.sqrt(max(pa_cands[b], MIN_RUNNING_STATIC_PA) / pa_denom))
-                if is_cool_mode[b]:
-                    err_c = np.maximum(0.0, zt[b] - (hi_h - 0.35))
-                    damp = np.clip(0.10 + 0.90 * (err_c / 1.8), 0.10, 1.0)
-                    fr[b] = damp * vav_scales * sqrt_p
-                    rec = 0.0 if (oat_val < sa_cands[b] + 2.0 and oat_val < t_ret[b]) else max_recirc
-                    t_mix = rec * t_ret[b] + (1.0 - rec) * oat_val
-                    sa_eff[b, 0] = min(t_mix, sa_cands[b])
-                else:
-                    err_h = np.maximum(0.0, (lo_h + 0.25) - zt[b])
-                    reh[b] = np.clip(err_h / 2.2, 0.0, 1.0)
-                    damp = np.clip(0.10 + 0.90 * np.maximum(0.0, err_h - 0.8) / 2.2, 0.10, 1.0)
-                    fr[b] = damp * vav_scales * sqrt_p
-                    t_mix = max_recirc * t_ret[b] + (1.0 - max_recirc) * oat_val
-                    sa_eff[b, 0] = min(t_mix, self.sa_temp_max_k)
+            damp = np.where(cool_mask, damp_c, damp_h)
+            fr = np.where(run_col > 0.5, damp * scales_row * sqrt_p_cands, zeros_zn)
+            reh = np.where((run_col > 0.5) & heat_mask, reh_h, zeros_zn)
+
+            rec_cool = np.where((oat_val < sa_cands + 2.0) & (oat_val < t_ret), 0.0, max_recirc)
+            rec = np.where(is_cool_mode, rec_cool, max_recirc)
+            t_mix_arr = rec * t_ret + (1.0 - rec) * oat_val
+            sa_on = np.where(is_cool_mode, np.minimum(t_mix_arr, sa_cands), np.minimum(t_mix_arr, self.sa_temp_max_k))
+            sa_eff = np.where(run_h > 0.5, sa_on, t_ret)[:, None]
 
             c_arr = np.full((B, 1), c_h, dtype=np.float64)
             next_zt = wm.predict_zone_step_batch(
@@ -208,8 +207,6 @@ class V8MPCWorldModelPolicy(V7OnlineSysIDPolicy):
 
             # Power & Energy/Carbon cost (0.2 + 0.2 weight)
             sum_fr = np.sum(fr, axis=1)
-            pn = pa_cands / 1000.0
-            t_mix_arr = max_recirc * t_ret + (1.0 - max_recirc) * oat_val
             c_ld = run_h * sum_fr * np.maximum(0.0, t_mix_arr - sa_eff[:, 0])
             raw_reh = COIL_WATER_TO_AIR_RATIO * reh * np.maximum(0.0, water_val - sa_eff)
             cap_reh = fr * np.maximum(0.0, VAV_MAX_DISCHARGE_K - sa_eff)
@@ -218,8 +215,8 @@ class V8MPCWorldModelPolicy(V7OnlineSysIDPolicy):
 
             p_feats = np.stack([
                 sum_fr * scale_b,
-                sum_fr * pn * scale_b,
-                sum_fr * (pn ** 1.5) * scale_b,
+                sum_fr * pn_cands * scale_b,
+                sum_fr * (pn_cands ** 1.5) * scale_b,
                 c_ld * scale_b,
                 c_ld * max(0.0, oat_val - 285.0) / 10.0 * scale_b,
                 r_ld * scale_b,
@@ -254,16 +251,24 @@ class V8MPCWorldModelPolicy(V7OnlineSysIDPolicy):
         z_temps: np.ndarray, lo_arr: np.ndarray, hi_arr: np.ndarray,
         oat_k: float | None, wake_db: float, is_occupied: bool,
     ) -> tuple[bool, float, float | None]:
-        # Run MPC mode selection after initial 6-step SysID warmup
+        # Run MPC mode selection every MPC_REPLAN_INTERVAL steps (staggered) or on schedule change
         if self._world_model is not None and self._step_idx >= 6:
             comfort_now = float(obs[self.comfort_now_idx]) > 0.5 if self.comfort_now_idx is not None else is_occupied
             comfort_soon = float(obs[self.comfort_soon_idx]) > 0.5 if self.comfort_soon_idx is not None else False
-            vav_scales = self._vav_flow_scales(obs, i, z_temps.size)
-            mode = self._mpc_select_ahu_mode(
-                i, z_temps, lo_arr, hi_arr, oat_k, float(self._current_hour(obs)),
-                is_occupied, comfort_now, comfort_soon, vav_scales,
+            sched_key = (comfort_now, comfort_soon)
+            need_replan = (
+                i not in self._mpc_mode_cache
+                or self._mpc_mode_cache[i] < 0
+                or self._prev_sched_flag.get(i) != sched_key
+                or ((self._step_idx + i) % self.MPC_REPLAN_INTERVAL == 0)
             )
-            self._mpc_mode_cache[i] = mode
+            self._prev_sched_flag[i] = sched_key
+            if need_replan:
+                vav_scales = self._vav_flow_scales(obs, i, z_temps.size)
+                self._mpc_mode_cache[i] = self._mpc_select_ahu_mode(
+                    i, z_temps, lo_arr, hi_arr, oat_k, float(self._current_hour(obs)),
+                    is_occupied, comfort_now, comfort_soon, vav_scales,
+                )
         else:
             self._mpc_mode_cache[i] = -1
 
@@ -294,9 +299,10 @@ class V8MPCWorldModelPolicy(V7OnlineSysIDPolicy):
             # Proactive pre-cooling / chiller boost if MPC selected COOL_CHILLER (3)
             if mode == 3 and not is_running and (oat_k is None or oat_k > float(np.mean(lo_arr))):
                 disc[ctrl["run_discrete_idx"]] = np.int32(1)
-                cont[ctrl["temp_idx"]] = np.float32(
-                    self._to_norm(max(self.sa_temp_min_k, 285.5), self.sa_temp_min_k, self.sa_temp_max_k)
-                )
+                if ctrl["temp_idx"] is not None:
+                    cont[ctrl["temp_idx"]] = np.float32(
+                        self._to_norm(max(self.sa_temp_min_k, 285.5), self.sa_temp_min_k, self.sa_temp_max_k)
+                    )
                 self.ahu_state[i]["running"] = True
 
         return any_reheat, max_short, h_eff
