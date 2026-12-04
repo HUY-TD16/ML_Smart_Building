@@ -67,6 +67,20 @@ EXPORTABLE_CHAIN = {
             "v8_mpc_world_model.py",
         ],
     ),
+    "po_v1_delay_geom": (
+        "POV1DelayGeomPolicy",
+        [
+            "../features/online_sysid.py",
+            "v2_schedule_occ.py",
+            "v3_anti_osc.py",
+            "v4_arctic_heat.py",
+            "v5_anti_sawtooth.py",
+            "v6_pulse_and_coast.py",
+            "v7_online_sysid.py",
+            "po_v1_delay_geom.py",
+        ],
+    ),
+    "physics_optimal": ("PhysicsOptimalPolicy", ["physics_optimal.py"]),
     "physics_expert": ("V4ArcticHeatingPolicy", ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py"]),
 }
 

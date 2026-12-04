@@ -1,2 +1,4 @@
 .agent/
 template/
+data/
+!data/world_model_weights.npz

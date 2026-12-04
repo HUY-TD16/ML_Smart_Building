@@ -17,6 +17,8 @@ from src.policies.v5_anti_sawtooth import V5AntiSawtoothPolicy
 from src.policies.v6_pulse_and_coast import V6PulseAndCoastPolicy
 from src.policies.v7_online_sysid import V7OnlineSysIDPolicy
 from src.policies.v8_mpc_world_model import V8MPCWorldModelPolicy
+from src.policies.po_v1_delay_geom import POV1DelayGeomPolicy
+from src.policies.physics_optimal import PhysicsOptimalPolicy
 
 CUSTOM_POLICIES: dict[str, type[Any]] = {
     "v1_smart_pid": V1SmartPIDPolicy,
@@ -27,6 +29,8 @@ CUSTOM_POLICIES: dict[str, type[Any]] = {
     "v6_pulse_and_coast": V6PulseAndCoastPolicy,
     "v7_online_sysid": V7OnlineSysIDPolicy,
     "v8_mpc_world_model": V8MPCWorldModelPolicy,
+    "po_v1_delay_geom": POV1DelayGeomPolicy,
+    "physics_optimal": PhysicsOptimalPolicy,
     "physics_expert": PhysicsExpertPolicy,
 }
 
@@ -39,6 +43,8 @@ __all__ = [
     "V6PulseAndCoastPolicy",
     "V7OnlineSysIDPolicy",
     "V8MPCWorldModelPolicy",
+    "POV1DelayGeomPolicy",
+    "PhysicsOptimalPolicy",
     "PhysicsExpertPolicy",
     "CUSTOM_POLICIES",
 ]
