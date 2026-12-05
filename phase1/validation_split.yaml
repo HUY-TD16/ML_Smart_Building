@@ -1,0 +1,60 @@
+# Phase 1 Validation Split (Leave-Buildings-Out + Unseen Climate)
+# Keeps all 30 shipped training_scenarios untouched.
+# Never train on val_buildings; always evaluate zero-shot transfer on val sets.
+
+train_buildings:
+  - building_train_1   # 3 floors, 39 zones, 4 AHUs, cond=0.212, 2 occ/zone
+  - building_train_2   # 2 floors, 85 zones, 9 AHUs, cond=0.339, 2 occ/zone
+  - building_train_4   # 3 floors, 54 zones, 6 AHUs, cond=0.182, 1 occ/zone
+  - building_train_5   # 4 floors, 79 zones, 8 AHUs, cond=0.304, 2 occ/zone
+
+val_buildings:
+  - building_train_7   # 2 floors, 36 zones, 4 AHUs, cond=0.548 (poor insulation OOD), 1 occ/zone
+  - building_train_8   # 2 floors, 30 zones, 3 AHUs, cond=0.270, 2 occ/zone
+
+splits:
+  train:
+    scenarios_dir: neurips-2026-smart-buildings/smart_buildings/training_scenarios
+    scenarios:
+      - building_train_1/atlanta_2
+      - building_train_1/denver_7
+      - building_train_1/fairbanks_1
+      - building_train_1/phoenix_5
+      - building_train_1/singapore_8
+      - building_train_2/atlanta_3
+      - building_train_2/denver_8
+      - building_train_2/fairbanks_2
+      - building_train_2/phoenix_6
+      - building_train_2/singapore_1
+      - building_train_4/atlanta_5
+      - building_train_4/denver_2
+      - building_train_4/fairbanks_4
+      - building_train_4/phoenix_8
+      - building_train_4/singapore_3
+      - building_train_5/atlanta_6
+      - building_train_5/denver_3
+      - building_train_5/fairbanks_5
+      - building_train_5/phoenix_1
+      - building_train_5/singapore_4
+
+  val_unseen_buildings:
+    scenarios_dir: neurips-2026-smart-buildings/smart_buildings/training_scenarios
+    scenarios:
+      - building_train_7/atlanta_8
+      - building_train_7/denver_5
+      - building_train_7/fairbanks_7
+      - building_train_7/phoenix_3
+      - building_train_7/singapore_6
+      - building_train_8/atlanta_1
+      - building_train_8/denver_6
+      - building_train_8/fairbanks_8
+      - building_train_8/phoenix_4
+      - building_train_8/singapore_7
+
+  val_unseen_buildings_and_climate:
+    scenarios_dir: neurips-2026-smart-buildings/smart_buildings/validation_scenarios
+    scenarios:
+      - building_train_7/minneapolis_1   # Deep winter (Jan) + poor insulation
+      - building_train_7/minneapolis_5   # Summer (Jun-Jul) + poor insulation
+      - building_train_8/minneapolis_1   # Deep winter (Jan)
+      - building_train_8/minneapolis_5   # Summer (Jun-Jul)
