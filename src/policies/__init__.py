@@ -19,6 +19,7 @@ from src.policies.v7_online_sysid import V7OnlineSysIDPolicy
 from src.policies.v8_mpc_world_model import V8MPCWorldModelPolicy
 from src.policies.po_v1_delay_geom import POV1DelayGeomPolicy
 from src.policies.physics_optimal import PhysicsOptimalPolicy
+from src.policies.physics_optimal_v2 import PhysicsOptimalV2Policy
 
 CUSTOM_POLICIES: dict[str, type[Any]] = {
     "v1_smart_pid": V1SmartPIDPolicy,
@@ -31,6 +32,7 @@ CUSTOM_POLICIES: dict[str, type[Any]] = {
     "v8_mpc_world_model": V8MPCWorldModelPolicy,
     "po_v1_delay_geom": POV1DelayGeomPolicy,
     "physics_optimal": PhysicsOptimalPolicy,
+    "physics_optimal_v2": PhysicsOptimalV2Policy,
     "physics_expert": PhysicsExpertPolicy,
 }
 
@@ -45,6 +47,7 @@ __all__ = [
     "V8MPCWorldModelPolicy",
     "POV1DelayGeomPolicy",
     "PhysicsOptimalPolicy",
+    "PhysicsOptimalV2Policy",
     "PhysicsExpertPolicy",
     "CUSTOM_POLICIES",
 ]

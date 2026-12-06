@@ -81,6 +81,7 @@ EXPORTABLE_CHAIN = {
         ],
     ),
     "physics_optimal": ("PhysicsOptimalPolicy", ["physics_optimal.py"]),
+    "physics_optimal_v2": ("PhysicsOptimalV2Policy", ["physics_optimal_v2.py"]),
     "physics_expert": ("V4ArcticHeatingPolicy", ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py"]),
 }
 
