@@ -22,6 +22,9 @@ from src.policies.physics_optimal import PhysicsOptimalPolicy
 from src.policies.physics_optimal_v2 import PhysicsOptimalV2Policy
 from src.policies.ml_v1_v13_fusion import MLV1V13FusionPolicy
 from src.policies.ml_v2_horizon_mpc import MLV2HorizonMPCPolicy
+from src.policies.ml_v3_champion_fusion import MLV3ChampionFusionPolicy
+from src.policies.ml_v4_joint_solver import MLV4JointSolverPolicy
+from src.policies.ml_v5_occsense_v5 import MLV5OccSenseV5Policy
 
 CUSTOM_POLICIES: dict[str, type[Any]] = {
     "v1_smart_pid": V1SmartPIDPolicy,
@@ -37,6 +40,9 @@ CUSTOM_POLICIES: dict[str, type[Any]] = {
     "physics_optimal_v2": PhysicsOptimalV2Policy,
     "ml_v1_v13_fusion": MLV1V13FusionPolicy,
     "ml_v2_horizon_mpc": MLV2HorizonMPCPolicy,
+    "ml_v3_champion_fusion": MLV3ChampionFusionPolicy,
+    "ml_v4_joint_solver": MLV4JointSolverPolicy,
+    "ml_v5_occsense_v5": MLV5OccSenseV5Policy,
     "physics_expert": PhysicsExpertPolicy,
 }
 
@@ -54,6 +60,8 @@ __all__ = [
     "PhysicsOptimalV2Policy",
     "MLV1V13FusionPolicy",
     "MLV2HorizonMPCPolicy",
+    "MLV3ChampionFusionPolicy",
+    "MLV4JointSolverPolicy",
     "PhysicsExpertPolicy",
     "CUSTOM_POLICIES",
 ]
