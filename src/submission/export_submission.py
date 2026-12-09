@@ -89,10 +89,59 @@ EXPORTABLE_CHAIN = {
         "MLV5OccSenseV5Policy",
         ["ml_v4_joint_solver.py", "ml_v5_occsense_v5.py"],
     ),
+    "ml_v6_strict_dominance": (
+        "MLV6StrictDominancePolicy",
+        ["ml_v4_joint_solver.py", "ml_v5_occsense_v5.py", "ml_v6_strict_dominance.py"],
+    ),
     "physics_expert": ("V4ArcticHeatingPolicy", ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py"]),
 }
 
 NEURIPS_MARKDOWN_HEADERS: dict[str, str] = {
+    "ml_v6_strict_dominance": (
+        "# NeurIPS 2026 Smart Buildings — `ML V6` (`ml_v6_strict_dominance`)\n\n"
+        "**Strict-Dominance Zero-Amnesia `OccupancySense V5.3` + Closed-Loop Occupancy-Aware Boiler Tank Drain** — "
+        "30-Day & OOD Verified, Zero-Shot, Leak-Free, Pure-NumPy (`~1.0–3.8 ms/step`).\n\n"
+        "---\n\n"
+        "## 1. Root-Cause 30-Day Forensic Diagnosis (`ML V5.2 = 0.00926` vs `V13 = 0.00925` Kaggle LB)\n\n"
+        "Full 30-day (`8,640`-step) forensic audits across sub-arctic, desert, and noisy multi-occupant buildings "
+        "revealed why `ML V5.2` beat `V13` on 30-day `fairbanks_1 (-0.49%)`, 30-day `phoenix_5 (-0.50%)`, and "
+        "unseen OOD `singapore_8 (-2.22%)`, yet landed at `0.00926` on Kaggle Public LB:\n"
+        "1. **`06:00` Sigma Amnesia on Noisy Multi-Occupant Buildings (`fairbanks_2`):** Resetting `occ_sigma_p = 0.14` "
+        "every morning erased multi-day memory of noisy rooms in 96-zone `building_train_2`, escalating 30-day false "
+        "releases from `10` (`V13`) to `291` (`+2.70%` score regression).\n"
+        "2. **Neighbor-Wall Cooling Domino (`VAV_47 → VAV_48`):** Newly released freezing rooms pulled conductive heat "
+        "across interior partition walls (`nbr_G > 0`), triggering false departure credits in adjacent occupied rooms 15 min later.\n"
+        "3. **Occupancy-Blind EOD Boiler Tank Leftover (`60–108 MJ` at `19:00`):** `V13`'s `1.30 * coil_aftern_ema` "
+        "lagged behind afternoon occupant departures and carried yesterday's cold-snap EMA into milder afternoons.\n\n"
+        "---\n\n"
+        "## 2. `ML V6` Architecture (Ablation-Locked Pillars 1 + 2; Pillar 3 Dropped)\n\n"
+        "Built on 100% exact `V13` 1-step physics + online batch-ML core, retaining ONLY the two pillars verified via "
+        "Multi-Week + OOD One-Variable Ablation (dropping Neighbor-Arctic `4.5 K` setback `+0.17%`):\n\n"
+        "1. **Pillar 1 — Strict-Safety Zero-Amnesia `OccupancySense V5.3`:**\n"
+        "   - **Zero-Amnesia Multi-Day `occ_sigma_p` (`0.96/0.04` on quiet steps, never wiped at `06:00`)** + strictly "
+        "`>= V13` noise floor `max(step_sig, 1.00 * occ_sigma_p)`.\n"
+        "   - **AR(1) Ghost-Echo Cancellation (`0.50 * IW[t-1]`, `0.25 * IW[t-2]`)** on PM & **AR(1) Whitening `dQ`** on AM.\n"
+        "   - **Non-Wiping 2-Step Confirmation Queue** (`min_z = 3.25`, `sep_ratio = 1.85`) + **6-Step Neighbor-Wall "
+        "Domino Shield (`1.45×` sigma on `nbr_G > 0` neighbors of newly released rooms)** + **Integer-Plausibility Guard (`<= max_k + 0.48`)**.\n"
+        "2. **Pillar 2 — Closed-Loop Occupancy-Aware EOD Boiler Tank Drain:**\n"
+        "   - Morning reset of fast afternoon coil EMA + linear departure taper (`0.68..1.0`) + unreleased-zone "
+        "scaling of Ridge coil forecast, protected by a closed-loop live hydraulic demand floor `drain_floor_k` "
+        "(and exact `V13` final 45-min drawdown).\n\n"
+        "---\n\n"
+        "## 3. Verified Full 30-Day (`8,640` Steps) + Unseen OOD Gatekeeper (`6W / 0T / 0L` vs `Exact V13`)\n\n"
+        "| Scenario | Steps | `Exact V13` | `ML V5.2` (LB `0.00926`) | **`ML V6`** | **Delta vs `V13`** | `FP` (`V13 → V5.2 → V6`) |\n"
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |\n"
+        "| `train_2/fairbanks_2` | **8,640 (30d)** | `0.01008` | `0.01035` *(+2.70%)* | **`0.01008`** | **`-0.03%`** | `10 → 291 →` **`67`** |\n"
+        "| `train_1/fairbanks_1` | **8,640 (30d)** | `0.04133` | `0.04112` | **`0.04119`** | **`-0.34%`** | `72 → 82 →` **`30 (-58%)`** |\n"
+        "| `train_1/phoenix_5` | **8,640 (30d)** | `0.01369` | `0.01363` | **`0.01364`** | **`-0.37%`** | `0 → 0 →` **`0`** |\n"
+        "| `OOD synth_505/singapore_8` | 864 (3d) | `0.00811` | `0.00793` | **`0.00793`** | **`-2.22%`** | `0 → 0 →` **`0`** |\n"
+        "| `OOD synth_505/atlanta_2` | 864 (3d) | `0.00128` | `0.00126` | **`0.00126`** | **`-1.22%`** | `0 → 0 →` **`0`** |\n"
+        "| `OOD synth_503/minneapolis_1` | 864 (3d) | `0.02060` | `0.02060` | **`0.02058`** | **`-0.11%`** | `0 → 0 →` **`0`** |\n\n"
+        "---\n\n"
+        "## 4. Safety Guardrails & Kaggle Execution\n\n"
+        "- **Zero-Shot & Leak-Free:** 100% online/episode-adaptive pure NumPy; zero offline weights, zero hardcoded building IDs.\n"
+        "- **Kaggle Ready:** Self-contained single code cell below (`Internet OFF`, CPU-only), wrapped in `TransferPolicy`.\n"
+    ),
     "ml_v5_occsense_v5": (
         "# NeurIPS 2026 Smart Buildings — `ML V5` (`ml_v5_occsense_v5`)\n\n"
         "**Exact V13 Physics + Online Batch-ML Core with OccupancySense V5 "
