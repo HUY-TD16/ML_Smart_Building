@@ -547,14 +547,14 @@ def _eval_one_job(
         step_e_w = 0.0
         step_g_w = 0.0
         for a_info in ri.air_handler_reward_infos.values():
-            step_e_w += float(a_info.blower_electrical_energy_rate)
-            step_e_w += float(a_info.air_conditioning_electrical_energy_rate)
+            step_e_w += abs(float(a_info.blower_electrical_energy_rate))
+            step_e_w += abs(float(a_info.air_conditioning_electrical_energy_rate))
         for b_info in ri.boiler_reward_infos.values():
-            step_g_w += float(b_info.natural_gas_heating_energy_rate)
-            step_e_w += float(b_info.pump_electrical_energy_rate)
+            step_g_w += abs(float(b_info.natural_gas_heating_energy_rate))
+            step_e_w += abs(float(b_info.pump_electrical_energy_rate))
         for hp_info in ri.heat_pump_reward_infos.values():
-            step_e_w += float(hp_info.electricity_heating_energy_rate)
-            step_e_w += float(hp_info.pump_electrical_energy_rate)
+            step_e_w += abs(float(hp_info.electricity_heating_energy_rate))
+            step_e_w += abs(float(hp_info.pump_electrical_energy_rate))
         elec_kwh += step_e_w / 12000.0
         gas_kwh += step_g_w / 12000.0
 
@@ -614,7 +614,7 @@ def _eval_one_job(
         am_mask = (h_d >= 6.0) & (h_d <= 10.5)
         pm_mask = (h_d >= 12.0) & (h_d <= 18.5)
         if am_mask.any() and pm_mask.any():
-            if float(o_d[am_mask].min()) < 291.5 and float(o_d[pm_mask].max()) > 298.5:
+            if float(o_d[am_mask].min()) < 295.0 and float(o_d[pm_mask].max()) > 299.0:
                 free_econ_days += 1
 
     del env
@@ -679,7 +679,8 @@ def run_benchmark(
                 f"  done {sc_name:24s} [{pol:22s}] score={res['score']:.5f} "
                 f"(C={res['w_comf']:.5f} E={res['w_ener']:.5f} G={res['w_carb']:.5f}) "
                 f"AHU_occ={res['ahu_occ_on_pct']:5.1f}% FlowSat={res['flow_sat_pct']:4.1f}% "
-                f"ASHPSat={res['ashp_sat_pct']:4.1f}% ({res['ms_per_step']:.2f}ms/st)"
+                f"ASHPSat={res['ashp_sat_pct']:4.1f}% ({res['ms_per_step']:.2f}ms/st)",
+                flush=True,
             )
 
     out_path = suite_dir / f"benchmark_results_{steps}steps.json"
@@ -723,7 +724,7 @@ def _print_summary(
             row = f"{sc:24s} | {sl:14s} | {tag:18s} | "
             row += " | ".join(f"{by_key[(sc, p)]['score']:12.5f}" for p in policies)
             if len(policies) >= 2:
-                r1 = by_key[(sc, policies[1])]
+                r1 = by_key[(sc, policies[-1])]
                 dp = 100.0 * (r1["score"] - r0["score"]) / max(1e-9, r0["score"])
                 row += f" | {dp:+7.2f}%"
             row += (
@@ -741,7 +742,7 @@ def _print_summary(
             f"{v:12.5f}" for v in means
         )
         if len(policies) >= 2:
-            dp = 100.0 * (means[1] - means[0]) / max(1e-9, means[0])
+            dp = 100.0 * (means[-1] - means[0]) / max(1e-9, means[0])
             srow += f" | {dp:+7.2f}%"
         print(srow)
         print("-" * len(hdr))
@@ -755,7 +756,7 @@ def _print_summary(
         f"{v:12.5f}" for v in all_means
     )
     if len(policies) >= 2:
-        dp = 100.0 * (all_means[1] - all_means[0]) / max(1e-9, all_means[0])
+        dp = 100.0 * (all_means[-1] - all_means[0]) / max(1e-9, all_means[0])
         orow += f" | {dp:+7.2f}%"
     print(orow)
     print("=" * 124)

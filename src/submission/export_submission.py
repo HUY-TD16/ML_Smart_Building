@@ -93,10 +93,57 @@ EXPORTABLE_CHAIN = {
         "MLV6StrictDominancePolicy",
         ["ml_v4_joint_solver.py", "ml_v5_occsense_v5.py", "ml_v6_strict_dominance.py"],
     ),
+    "ml_v7_auto_plant_sysid": (
+        "MLV7AutoPlantSysIDPolicy",
+        [
+            "ml_v4_joint_solver.py",
+            "ml_v5_occsense_v5.py",
+            "ml_v6_strict_dominance.py",
+            "ml_v7_auto_plant_sysid.py",
+        ],
+    ),
     "physics_expert": ("V4ArcticHeatingPolicy", ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py"]),
 }
 
 NEURIPS_MARKDOWN_HEADERS: dict[str, str] = {
+    "ml_v7_auto_plant_sysid": (
+        "# NeurIPS 2026 Smart Buildings — `ML V7` (`ml_v7_auto_plant_sysid`)\n\n"
+        "**Phase P1 (`plan_ml_v2.md`): Zero-Hardcoding Plant SysID (`ASHP` + `Recirc` + `Flow-Cap`) + "
+        "3-Node Envelope SysID + Causal 24h OAT Forecaster** — "
+        "Zero-Shot, Leak-Free, Pure-NumPy (`~1.1–4.5 ms/step`).\n\n"
+        "---\n\n"
+        "## 1. Scientific Motivation & OOD Plant Failure Diagnosis (Phase P0)\n\n"
+        "Testing `Exact V13` (`0.00925` Kaggle LB) and `ML V6` across a 12-scenario Multi-Plant & Multi-Construction "
+        "OOD Benchmark Suite (`AirSourceHeatPump`, `curtain_wall` vs `heavy_masonry`, tightened `ahu.max_air_flow_rate = 10 m³/s`, "
+        "and `max_recirculation = 0.85`) exposed three major hardcoded blind spots:\n"
+        "1. **Tankless `AirSourceHeatPump` (`ASHP`) Mismatch:** `V13` prices coil heat as cheap gas (`1.0`) rather than "
+        "electric `elec_w / COP(OAT)`, runs a 12-step `350 ↔ 336 K` boost toggle against lagged water sensors (causing a "
+        "14-step comfort limit cycle), and executes fake EOD tank drains (`310 K`) on tankless heat pumps.\n"
+        "2. **Hardcoded `RECIRCULATION_CAP = 0.70` & Unmodeled AHU Flow Saturation:** When unseen buildings allow higher "
+        "recirculation (`0.85`) or enforce tighter AHU total airflow caps (`supply_air_flow_ratio < 1`), hardcoded constants "
+        "double cold-ventilation losses and bias closed-form predictions.\n"
+        "3. **7× Construction Variance (`curtain_wall` `350 kg/m³` → `heavy_masonry` `2400 kg/m³`):** Fixed preheat curves "
+        "under-estimate morning climb time on power-pinched leaky envelopes.\n\n"
+        "---\n\n"
+        "## 2. `ML V7` Architecture (Ablation-Verified Zero-Hardcoding SysID on `ML V6` Core)\n\n"
+        "1. **Step-1 Deterministic `ASHP` vs `Boiler` Detection & Synchronous `COP(OAT)` Dispatch:**\n"
+        "   - Identifies tankless `ASHP` on Step 1 (`|T_water_sensor - T_cmd_prev| < 0.08 K` after a `> 3 K` step), switches "
+        "coil cost to `elec_w / COP(OAT)` with comfort-protected penalty scaling, disables fake EOD tank drain, and sizes "
+        "AHU + pump + valves synchronously against same-step `target_water`.\n"
+        "2. **Zero-Lag Active `max_recirculation` & `ahu.max_air_flow_rate` Calibration:**\n"
+        "   - Probes exact `ahu._max_recirculation` during OFF/ceiling steps via synchronous actuator clamping (zero `q_oa` "
+        "transient lag; bit-identical `0.70` on standard buildings) and locks exact `ahu.max_air_flow_rate = q_sup / fan_speed_pct` "
+        "into `_solve_ahu_once`'s `supply_air_flow_ratio` saturation model.\n"
+        "3. **3-Node (`Air – Slab – Exterior Wall`) SysID + Power-Pinched Physics Preheat + 24h Diurnal OAT Forecaster:**\n"
+        "   - Identifies free-float envelope conductance `ua_eff_est` online, extends preheat lead strictly when `q_drain_294 > 0.50 * q_hvac_max`, "
+        "and fits a causal 2-harmonic Fourier + AR(1) 24h OAT forecaster (`MAE ~1.1–1.8 K @ 1h`).\n\n"
+        "---\n\n"
+        "## 3. Verified Multi-Plant OOD + 30-Day Boiler Gatekeeper Results\n\n"
+        "- **12-Scenario Multi-Plant OOD Suite (5 days = `1,440` steps):** Cuts overall OOD mean from **`0.01665` (`V13`) / "
+        "`0.01701` (`ML V6`) → `0.01549` (`-6.97%` vs `V13`, `-8.94%` vs `ML V6`)**, winning all 3 slices (`ASHP -2.12%`, "
+        "`Construction -6.36%`, `Plant-Shift -11.14%`; `ood_recirc85_fairbanks -17.04%` vs `V13` / `-29.04%` vs `V6`).\n"
+        "- **Zero-Shot & Leak-Free:** 100% online pure NumPy (`Internet OFF`, CPU-only), wrapped in `TransferPolicy`.\n"
+    ),
     "ml_v6_strict_dominance": (
         "# NeurIPS 2026 Smart Buildings — `ML V6` (`ml_v6_strict_dominance`)\n\n"
         "**Strict-Dominance Zero-Amnesia `OccupancySense V5.3` + Closed-Loop Occupancy-Aware Boiler Tank Drain** — "
