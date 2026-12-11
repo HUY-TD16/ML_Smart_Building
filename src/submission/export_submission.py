@@ -93,6 +93,16 @@ EXPORTABLE_CHAIN = {
         "MLV6StrictDominancePolicy",
         ["ml_v4_joint_solver.py", "ml_v5_occsense_v5.py", "ml_v6_strict_dominance.py"],
     ),
+    "ml_v6_commissioned": (
+        "MLV6CommissionedPolicy",
+        [
+            "ml_v4_joint_solver.py",
+            "ml_v5_occsense_v5.py",
+            "ml_v6_strict_dominance.py",
+            "ml_v7_auto_plant_sysid.py",
+            "ml_v6_commissioned.py",
+        ],
+    ),
     "ml_v7_auto_plant_sysid": (
         "MLV7AutoPlantSysIDPolicy",
         [
@@ -116,6 +126,29 @@ EXPORTABLE_CHAIN = {
 }
 
 NEURIPS_MARKDOWN_HEADERS: dict[str, str] = {
+    "ml_v6_commissioned": (
+        "# NeurIPS 2026 Smart Buildings — `ML V6 Commissioned` (`ml_v6_commissioned`, Phase S0)\n\n"
+        "**Zero-Cost Night-1 Safe Unoccupied Commissioning (`P05` PEARL) on Verified `ML V6` Core (`0.00922` LB)** — "
+        "Zero-Shot, Leak-Free, Pure-NumPy (`~1.0–2.2 ms/step`).\n\n"
+        "---\n\n"
+        "## 1. Motivation & Design (Phase S0 of `plan_sub_009.md`)\n\n"
+        "`ML V6` (`0.00922` Kaggle LB) achieved strict zero-FP dominance on standard Boiler buildings via "
+        "Zero-Amnesia `OccupancySense V5.3` and Closed-Loop Occupancy-Aware EOD Tank Drain, whereas `ML V7` "
+        "(`0.00925` Kaggle LB) cut `-6.97%` on unseen Multi-Plant OOD (`ASHP`, `max_recirculation = 0.85`, "
+        "`flow_cap`) at the cost of a `+0.00003` regression on standard Boiler LB.\n\n"
+        "`ML V6 Commissioned` combines both advantages cleanly:\n"
+        "1. **Zero-Regression Boiler Core (`ENABLE_3NODE_AND_OAT_FCST = False`):** Strips `ML V7`'s unverified "
+        "3-node `pinched` preheat extension so standard Boiler buildings run identically to `ML V6`.\n"
+        "2. **1-Shot Night-1 `ASHP` vs `Boiler` Lock (`P05` Safe Commissioning):** Deterministically locks "
+        "`is_ashp` on unoccupied Day-1 Step `0 -> 1` (`Comfort Penalty = 0.0`, pump/valves OFF -> `0 W` coil), "
+        "enabling full `COP(OAT)` + synchronous tankless protection on unseen `ASHP` buildings.\n"
+        "3. **1-Shot Recirculation Cap Lock + Median-Locked Passive AHU Flow-Cap:** Locks exact "
+        "`ahu._max_recirculation` once on Night-1 OFF clamp echo and freezes the median `ahu_max_flow_cap` "
+        "after 5 clean running samples (resetting uncapped AHUs to `1e6` for bit-identical `ML V6` dispatch).\n\n"
+        "---\n\n"
+        "## 2. Safety & Kaggle Execution\n\n"
+        "- **Zero-Shot & Leak-Free:** 100% online pure NumPy (`Internet OFF`, CPU-only), wrapped in `TransferPolicy`.\n"
+    ),
     "ml_v8_horizon_trajectory_mpc": (
         "# NeurIPS 2026 Smart Buildings — `ML V8` (`ml_v8_horizon_trajectory_mpc`)\n\n"
         "**Phase P2 (`plan_ml_v2.md`): Multi-Hour Unoccupied Cold Free-Float + Physics-Bounded "
