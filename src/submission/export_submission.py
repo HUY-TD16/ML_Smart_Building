@@ -102,10 +102,49 @@ EXPORTABLE_CHAIN = {
             "ml_v7_auto_plant_sysid.py",
         ],
     ),
+    "ml_v8_horizon_trajectory_mpc": (
+        "MLV8HorizonTrajectoryMPCPolicy",
+        [
+            "ml_v4_joint_solver.py",
+            "ml_v5_occsense_v5.py",
+            "ml_v6_strict_dominance.py",
+            "ml_v7_auto_plant_sysid.py",
+            "ml_v8_horizon_trajectory_mpc.py",
+        ],
+    ),
     "physics_expert": ("V4ArcticHeatingPolicy", ["v2_schedule_occ.py", "v3_anti_osc.py", "v4_arctic_heat.py"]),
 }
 
 NEURIPS_MARKDOWN_HEADERS: dict[str, str] = {
+    "ml_v8_horizon_trajectory_mpc": (
+        "# NeurIPS 2026 Smart Buildings — `ML V8` (`ml_v8_horizon_trajectory_mpc`)\n\n"
+        "**Phase P2 (`plan_ml_v2.md`): Multi-Hour Unoccupied Cold Free-Float + Physics-Bounded "
+        "Minimum-OA Trajectory Pre-Conditioning + Diurnal Anti-Flip** — "
+        "Zero-Shot, Leak-Free, Pure-NumPy (`~1.1–4.5 ms/step`).\n\n"
+        "---\n\n"
+        "## 1. Thermodynamic Findings & Rejected Hypotheses (Phase P2 Ablations)\n\n"
+        "Testing multi-step horizon MPC on the `ML V7` (`0.00925` Kaggle LB, `0.00652` Full `30×8,640`) core revealed "
+        "a fundamental `65 : 1` thermal capacitance law (`234 kJ/m²K` concrete slab+partitions vs `3.6 kJ/m²K` room air):\n"
+        "- **Short 15-min daytime Pulse-and-Coast (`+2.01%` loss) & Pre-TOU Chiller Sub-Cooling (`+1.01%` loss):** "
+        "85% of short air pulses are absorbed by the slab and snap back in 1 step; running electric chillers early "
+        "loses more to envelope `UA * ΔT` than TOU/Carbon arbitrage saves. Both were **rejected**.\n"
+        "- **Multi-step EOD coasting (`18:30–18:55`) & aggressive flowcap pre-cool:** Caused comfort drift on flow-capped "
+        "AHUs (`ood_flowcap_phoenix/singapore`) and were **removed**.\n\n"
+        "---\n\n"
+        "## 2. `ML V8` Architecture (Ablation-Verified Multi-Hour Levers on `ML V7` Core)\n\n"
+        "1. **Asymmetric Cold Unoccupied Free-Float (`ENABLE_COLD_DEEP_FREEFLOAT`):**\n"
+        "   - Widens unoccupied night/weekend cold setback (`12 K → 26 K`, `268 K`) and afternoon empty-room "
+        "cold release (`10 K → 14 K`, `280 K`), while keeping warm setbacks strictly at `10 K` (`307 K`).\n"
+        "2. **Physics-Bounded Minimum-OA Pre-Conditioning Trajectory (`ENABLE_OPT_TRAJECTORY_PRECOND`):**\n"
+        "   - Replaces early low-load preheat with a 3-Node `ua_eff_est`-scaled late-bang ramp (`exp=1.48`, "
+        "`base=0.05h`, `buf=2.40` steps, dribble suppression `wait > 0.70h & < 0.16 K`) respecting `308.15 K` "
+        "discharge limits and `180 kW` ASHP caps, plus flow-cap-aware pre-cooling.\n"
+        "3. **Diurnal Shoulder Anti-Flip (`ENABLE_DIURNAL_ANTI_FLIP`):**\n"
+        "   - Uses the causal 24h Fourier+AR(1) OAT forecaster to suppress morning `350 K` boiler boosts ahead of warm afternoons.\n\n"
+        "---\n\n"
+        "## 3. Safety Guardrails & Kaggle Execution\n\n"
+        "- **Zero-Shot & Leak-Free:** 100% online pure NumPy (`Internet OFF`, CPU-only), wrapped in `TransferPolicy`.\n"
+    ),
     "ml_v7_auto_plant_sysid": (
         "# NeurIPS 2026 Smart Buildings — `ML V7` (`ml_v7_auto_plant_sysid`)\n\n"
         "**Phase P1 (`plan_ml_v2.md`): Zero-Hardcoding Plant SysID (`ASHP` + `Recirc` + `Flow-Cap`) + "

@@ -27,6 +27,7 @@ from src.policies.ml_v4_joint_solver import MLV4JointSolverPolicy
 from src.policies.ml_v5_occsense_v5 import MLV5OccSenseV5Policy
 from src.policies.ml_v6_strict_dominance import MLV6StrictDominancePolicy
 from src.policies.ml_v7_auto_plant_sysid import MLV7AutoPlantSysIDPolicy
+from src.policies.ml_v8_horizon_trajectory_mpc import MLV8HorizonTrajectoryMPCPolicy
 
 CUSTOM_POLICIES: dict[str, type[Any]] = {
     "v1_smart_pid": V1SmartPIDPolicy,
@@ -47,6 +48,7 @@ CUSTOM_POLICIES: dict[str, type[Any]] = {
     "ml_v5_occsense_v5": MLV5OccSenseV5Policy,
     "ml_v6_strict_dominance": MLV6StrictDominancePolicy,
     "ml_v7_auto_plant_sysid": MLV7AutoPlantSysIDPolicy,
+    "ml_v8_horizon_trajectory_mpc": MLV8HorizonTrajectoryMPCPolicy,
     "physics_expert": PhysicsExpertPolicy,
 }
 
