@@ -22,6 +22,9 @@ from .v2_adaptive_physics_online_arx import (
     V2AdaptivePhysicsOnlineARXPolicy,
     V9ChampionPolicy,
 )
+from .v2_1_margin_scaling import V2_1MarginScalingPolicy
+from .v2_2_finish_lock_eod_shutoff import V2_2FinishLockEODShutoffPolicy
+from .v2_3_conformal_margin_ml import V2_3ConformalMarginMLPolicy
 from .v3_nightly_batch_ml_conformal import (
     V3NightlyBatchMLConformalPolicy,
     V11MLChampionPolicy,
@@ -44,6 +47,14 @@ PLAN_V1_STAGES: dict[str, type] = {
     "v1.5": V2AdaptivePhysicsOnlineARXPolicy,
 }
 
+PLAN_V2_STAGES: dict[str, type] = {
+    "v2.0": V2AdaptivePhysicsOnlineARXPolicy,
+    "v2.1": V2_1MarginScalingPolicy,
+    "v2.2": V2_2FinishLockEODShutoffPolicy,
+    "v2.3": V2_3ConformalMarginMLPolicy,
+    "v2.4": V3NightlyBatchMLConformalPolicy,
+}
+
 POLICY_REGISTRY: dict[str, type] = {
     "v1": V1PhysicsHeatBalancePolicy,
     "01": V1PhysicsHeatBalancePolicy,
@@ -56,6 +67,10 @@ POLICY_REGISTRY: dict[str, type] = {
     "v2": V2AdaptivePhysicsOnlineARXPolicy,
     "02": V2AdaptivePhysicsOnlineARXPolicy,
     "v2_adaptive_physics_online_arx": V2AdaptivePhysicsOnlineARXPolicy,
+    "v2.1": V2_1MarginScalingPolicy,
+    "v2.2": V2_2FinishLockEODShutoffPolicy,
+    "v2.3": V2_3ConformalMarginMLPolicy,
+    "v2.4": V3NightlyBatchMLConformalPolicy,
     "v3": V3NightlyBatchMLConformalPolicy,
     "03": V3NightlyBatchMLConformalPolicy,
     "v3_nightly_batch_ml_conformal": V3NightlyBatchMLConformalPolicy,
@@ -93,7 +108,11 @@ __all__ = [
     "V1_2OnlineARXPolicy",
     "V1_3FineSolverBoilerPolicy",
     "V1_4LateStartPreheatPolicy",
+    "V2_1MarginScalingPolicy",
+    "V2_2FinishLockEODShutoffPolicy",
+    "V2_3ConformalMarginMLPolicy",
     "PLAN_V1_STAGES",
+    "PLAN_V2_STAGES",
     "POLICY_REGISTRY",
     "get_policy_class",
 ]
