@@ -35,6 +35,8 @@ from .v4_matched_filter_occ_slab_eod import (
     V4MatchedFilterOccSlabEODPolicy,
     V13ChampionPolicy,
 )
+from .v4_1_dual_observer_occ import V4_1DualObserverOccPolicy
+from .v4_2_domino_shield_safety import V4_2DominoShieldSafetyPolicy
 from .v5_final_dual_observer_safety import (
     V5FinalDualObserverSafetyPolicy,
     V15ChampionPolicy,
@@ -64,6 +66,13 @@ PLAN_V3_STAGES: dict[str, type] = {
     "v3.3": V4MatchedFilterOccSlabEODPolicy,
 }
 
+PLAN_V4_STAGES: dict[str, type] = {
+    "v4.0": V4MatchedFilterOccSlabEODPolicy,
+    "v4.1": V4_1DualObserverOccPolicy,
+    "v4.2": V4_2DominoShieldSafetyPolicy,
+    "v4.3": V5FinalDualObserverSafetyPolicy,
+}
+
 POLICY_REGISTRY: dict[str, type] = {
     "v1": V1PhysicsHeatBalancePolicy,
     "01": V1PhysicsHeatBalancePolicy,
@@ -89,6 +98,9 @@ POLICY_REGISTRY: dict[str, type] = {
     "v4": V4MatchedFilterOccSlabEODPolicy,
     "04": V4MatchedFilterOccSlabEODPolicy,
     "v4_matched_filter_occ_slab_eod": V4MatchedFilterOccSlabEODPolicy,
+    "v4.1": V4_1DualObserverOccPolicy,
+    "v4.2": V4_2DominoShieldSafetyPolicy,
+    "v4.3": V5FinalDualObserverSafetyPolicy,
     "v5": V5FinalDualObserverSafetyPolicy,
     "05": V5FinalDualObserverSafetyPolicy,
     "final": V5FinalDualObserverSafetyPolicy,
@@ -125,9 +137,12 @@ __all__ = [
     "V2_3ConformalMarginMLPolicy",
     "V3_1MatchedFilterOccPolicy",
     "V3_2SlabDeepFreezePolicy",
+    "V4_1DualObserverOccPolicy",
+    "V4_2DominoShieldSafetyPolicy",
     "PLAN_V1_STAGES",
     "PLAN_V2_STAGES",
     "PLAN_V3_STAGES",
+    "PLAN_V4_STAGES",
     "POLICY_REGISTRY",
     "get_policy_class",
 ]
