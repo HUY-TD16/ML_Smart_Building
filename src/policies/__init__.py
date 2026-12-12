@@ -14,6 +14,10 @@ from .v1_physics_heat_balance import (
     V1PhysicsHeatBalancePolicy,
     V7ProHeatBalancePolicy,
 )
+from .v1_1_geometry_nbr import V1_1GeometryNbrPolicy
+from .v1_2_online_arx import V1_2OnlineARXPolicy
+from .v1_3_fine_solver_boiler import V1_3FineSolverBoilerPolicy
+from .v1_4_late_start_preheat import V1_4LateStartPreheatPolicy
 from .v2_adaptive_physics_online_arx import (
     V2AdaptivePhysicsOnlineARXPolicy,
     V9ChampionPolicy,
@@ -31,10 +35,24 @@ from .v5_final_dual_observer_safety import (
     V15ChampionPolicy,
 )
 
+PLAN_V1_STAGES: dict[str, type] = {
+    "v1.0": V1PhysicsHeatBalancePolicy,
+    "v1.1": V1_1GeometryNbrPolicy,
+    "v1.2": V1_2OnlineARXPolicy,
+    "v1.3": V1_3FineSolverBoilerPolicy,
+    "v1.4": V1_4LateStartPreheatPolicy,
+    "v1.5": V2AdaptivePhysicsOnlineARXPolicy,
+}
+
 POLICY_REGISTRY: dict[str, type] = {
     "v1": V1PhysicsHeatBalancePolicy,
     "01": V1PhysicsHeatBalancePolicy,
     "v1_physics_heat_balance": V1PhysicsHeatBalancePolicy,
+    "v1.1": V1_1GeometryNbrPolicy,
+    "v1.2": V1_2OnlineARXPolicy,
+    "v1.3": V1_3FineSolverBoilerPolicy,
+    "v1.4": V1_4LateStartPreheatPolicy,
+    "v1.5": V2AdaptivePhysicsOnlineARXPolicy,
     "v2": V2AdaptivePhysicsOnlineARXPolicy,
     "02": V2AdaptivePhysicsOnlineARXPolicy,
     "v2_adaptive_physics_online_arx": V2AdaptivePhysicsOnlineARXPolicy,
@@ -71,6 +89,11 @@ __all__ = [
     "V11MLChampionPolicy",
     "V13ChampionPolicy",
     "V15ChampionPolicy",
+    "V1_1GeometryNbrPolicy",
+    "V1_2OnlineARXPolicy",
+    "V1_3FineSolverBoilerPolicy",
+    "V1_4LateStartPreheatPolicy",
+    "PLAN_V1_STAGES",
     "POLICY_REGISTRY",
     "get_policy_class",
 ]
