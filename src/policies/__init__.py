@@ -29,6 +29,8 @@ from .v3_nightly_batch_ml_conformal import (
     V3NightlyBatchMLConformalPolicy,
     V11MLChampionPolicy,
 )
+from .v3_1_matched_filter_occ import V3_1MatchedFilterOccPolicy
+from .v3_2_slab_deep_freeze import V3_2SlabDeepFreezePolicy
 from .v4_matched_filter_occ_slab_eod import (
     V4MatchedFilterOccSlabEODPolicy,
     V13ChampionPolicy,
@@ -55,6 +57,13 @@ PLAN_V2_STAGES: dict[str, type] = {
     "v2.4": V3NightlyBatchMLConformalPolicy,
 }
 
+PLAN_V3_STAGES: dict[str, type] = {
+    "v3.0": V3NightlyBatchMLConformalPolicy,
+    "v3.1": V3_1MatchedFilterOccPolicy,
+    "v3.2": V3_2SlabDeepFreezePolicy,
+    "v3.3": V4MatchedFilterOccSlabEODPolicy,
+}
+
 POLICY_REGISTRY: dict[str, type] = {
     "v1": V1PhysicsHeatBalancePolicy,
     "01": V1PhysicsHeatBalancePolicy,
@@ -74,6 +83,9 @@ POLICY_REGISTRY: dict[str, type] = {
     "v3": V3NightlyBatchMLConformalPolicy,
     "03": V3NightlyBatchMLConformalPolicy,
     "v3_nightly_batch_ml_conformal": V3NightlyBatchMLConformalPolicy,
+    "v3.1": V3_1MatchedFilterOccPolicy,
+    "v3.2": V3_2SlabDeepFreezePolicy,
+    "v3.3": V4MatchedFilterOccSlabEODPolicy,
     "v4": V4MatchedFilterOccSlabEODPolicy,
     "04": V4MatchedFilterOccSlabEODPolicy,
     "v4_matched_filter_occ_slab_eod": V4MatchedFilterOccSlabEODPolicy,
@@ -111,8 +123,11 @@ __all__ = [
     "V2_1MarginScalingPolicy",
     "V2_2FinishLockEODShutoffPolicy",
     "V2_3ConformalMarginMLPolicy",
+    "V3_1MatchedFilterOccPolicy",
+    "V3_2SlabDeepFreezePolicy",
     "PLAN_V1_STAGES",
     "PLAN_V2_STAGES",
+    "PLAN_V3_STAGES",
     "POLICY_REGISTRY",
     "get_policy_class",
 ]
